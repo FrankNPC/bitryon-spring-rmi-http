@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
@@ -150,7 +151,11 @@ public abstract class AbstractInvokerClient<T> {
 			return serviceClientTemplate.handleErrorResponse(response.getStatusCode().value(), null);
 		} else {
 			try {
-				return response.bodyTo(typeRef);
+				T ret = response.bodyTo(typeRef);
+				if (ret == null) {
+					return serviceClientTemplate.handleErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), null);
+				}
+				return ret;
 			}catch(Exception e) {
 				return serviceClientTemplate.handleErrorResponse(response.getStatusCode().value(), e);
 			}
